@@ -25,12 +25,19 @@ password = os.environ.get("FTPS_PASSWORD")
 if not password:
     raise SystemExit("Missing STAGING_FTPS_PASSWORD secret")
 
-files = []
-for folder in (Path("i"), Path("data")):
-    if not folder.is_dir() or folder.is_symlink():
-        raise SystemExit(f"Missing or invalid site folder: {folder}")
-    files.extend(path for path in sorted(folder.rglob("*")) if path.is_file())
-files.extend(Path(name) for name in ("style.css", "site.js", "report.js", "index.html"))
+public = Path("public")
+if not (public / "index.html").is_file() or public.is_symlink():
+    raise SystemExit("Missing public/index.html")
+os.chdir(public)
+extensions = {".html", ".css", ".js", ".webp", ".woff2", ".pdf", ".mp4", ".txt", ".xml"}
+files = sorted(
+    (
+        path for path in Path(".").rglob("*")
+        if path.is_file() and path.suffix.lower() in extensions
+        and not any(part.startswith(".") or part in {"api", "enquiries", "private"} for part in path.parts)
+    ),
+    key=lambda path: (path == Path("index.html"), path.suffix == ".html", path.as_posix()),
+)
 if any(not path.is_file() or path.is_symlink() for path in files):
     raise SystemExit("A site file is missing or is a symlink")
 checksums = {path.as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
