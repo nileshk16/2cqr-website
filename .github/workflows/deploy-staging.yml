@@ -1,0 +1,28 @@
+name: Deploy staging
+
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/test' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload static site over explicit FTPS
+        env:
+          FTPS_HOST: ftp.2cqr.in
+          FTPS_PORT: '21'
+          FTPS_USERNAME: staging-deploy@test.2cqr.in
+          FTPS_PASSWORD: ${{ secrets.STAGING_FTPS_PASSWORD }}
+        run: python .github/scripts/deploy_staging.py
