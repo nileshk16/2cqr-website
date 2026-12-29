@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Upload static site over explicit FTPS
         env:
-          FTPS_HOST: ftp.2cqr.in
+          FTPS_HOST: cpanel-sh100.webhostingservices.com
           FTPS_PORT: '21'
           FTPS_USERNAME: staging-deploy@test.2cqr.in
           FTPS_PASSWORD: ${{ secrets.STAGING_FTPS_PASSWORD }}
