@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import ssl
+from generated_cleanup import GENERATED_MANIFEST, LOCAL_MANIFEST, build_current, cleanup, read_previous
 
 MANIFEST = ".2cqr-deploy-checksums.json"
 
@@ -54,6 +55,8 @@ if staging_enquiry:
     uploads.update(extras)
 checksums = {target.as_posix(): hashlib.sha256(source.read_bytes()).hexdigest() for target, source in uploads.items()}
 
+generated = build_current(Path(LOCAL_MANIFEST), checksums)
+
 print("Connecting over FTPS...", flush=True)
 with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
     ftp.connect(os.environ["FTPS_HOST"], int(os.environ["FTPS_PORT"]))
@@ -62,6 +65,7 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
     ftp.prot_p()
     root = ftp.pwd()
     previous = read_manifest(ftp)
+    previous_generated = read_previous(ftp)
     changed = [path for path in uploads if (previous or {}).get(path.as_posix()) != checksums[path.as_posix()]]
     print(f"{len(changed)} to upload, {len(uploads) - len(changed)} unchanged.", flush=True)
     if changed:
@@ -85,4 +89,11 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
                 ftp.storbinary(f"STOR {path.name}", source)
         ftp.cwd(root)
         ftp.storbinary(f"STOR {MANIFEST}", io.BytesIO(json.dumps(checksums).encode()))
+    ftp.cwd(root)
+    removed = cleanup(ftp, previous_generated, generated, {p.as_posix() for p in uploads})
+    ftp.cwd(root)
+    temp_manifest = GENERATED_MANIFEST + ".tmp"
+    ftp.storbinary(f"STOR {temp_manifest}", io.BytesIO(json.dumps(generated, sort_keys=True).encode()))
+    ftp.rename(temp_manifest, GENERATED_MANIFEST)
+    print(f"Removed {len(removed)} obsolete generated files.", flush=True)
     print(f"Deployment complete. Uploaded {len(changed)} files.", flush=True)

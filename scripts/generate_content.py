@@ -89,6 +89,7 @@ def generate():
                 if not body: raise ValueError(f'{doc}: no article content')
                 pages.append(dict(kind=kind, slug=slug, date=date, title=title, description=description, category=category, body=''.join(body), images=images, alt=meta.get('image_alt', title)))
     template = (PUBLIC / 'rfid-integration-with-erp-wms-pos-systems' / 'index.html').read_text(encoding='utf-8')
+    generated = []
     for p in pages:
         label = {'blog':'Blog','case-studies':'Case studies','portfolio':'Portfolio'}[p['kind']]
         title, desc, slug = esc(p['title']), esc(p['description']), p['slug']
@@ -100,9 +101,9 @@ def generate():
         # Remove source article metadata rather than publishing misleading canonical or social tags.
         page = re.sub(r'<meta (?:name="keywords"|property="og:[^"]*"|name="twitter:card")[^>]*>|<link rel="canonical"[^>]*>', '', page)
         page = page.replace('</head>', f'<link rel="canonical" href="https://2cqr.in/{slug}/"></head>', 1)
-        path = PUBLIC / slug / 'index.html'; path.parent.mkdir(); path.write_text(page, encoding='utf-8')
+        path = PUBLIC / slug / 'index.html'; path.parent.mkdir(); path.write_text(page, encoding='utf-8'); generated.append(path.relative_to(PUBLIC).as_posix())
         for name, data in p['images']:
-            dest = PUBLIC / 'img' / 'generated' / name; dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data)
+            dest = PUBLIC / 'img' / 'generated' / name; dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data); generated.append(dest.relative_to(PUBLIC).as_posix())
         listing = PUBLIC / p['kind'] / 'index.html'; listing_text = listing.read_text(encoding='utf-8')
         img = f'<img loading="lazy" src="../img/generated/{esc(p["images"][0][0])}" alt="{esc(p["alt"])}">' if p['images'] else ''
         card = f'<a class="card cov" data-c="{esc(p["category"])}" href="../{slug}/">{img}<strong>{title}</strong><small>{date}</small></a>'
@@ -110,6 +111,7 @@ def generate():
         if marker not in listing_text: raise ValueError(f'Cannot find listing in {listing}')
         listing.write_text(listing_text.replace(marker, marker+card, 1), encoding='utf-8')
         print(f'Generated {p["kind"]}: /{slug}/')
+    (PUBLIC / '.2cqr-generated-local.json').write_text(json.dumps(generated), encoding='utf-8')
     print(f'Generated {len(pages)} document(s).')
 
 if __name__ == '__main__':

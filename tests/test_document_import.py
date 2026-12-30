@@ -11,6 +11,8 @@ with tempfile.TemporaryDirectory() as d:
   (folder/'sample.json').write_text(json.dumps({'slug':'test-'+kind,'date':'2026-12-30','description':'A test of the document importer.','category':'Technology'}))
  run=subprocess.run([sys.executable,str(t/'scripts/generate_content.py')],capture_output=True,text=True)
  assert run.returncode==0, run.stderr
+ generated=json.loads((t/'public/.2cqr-generated-local.json').read_text(encoding='utf8'))
+ assert all('test-'+kind+'/index.html' in generated and 'img/generated/test-'+kind+'-1.png' in generated for kind in ['blog','case-studies','portfolio'])
  for kind in ['blog','case-studies','portfolio']:
   article=(t/'public'/('test-'+kind)/'index.html').read_text(encoding='utf8')
   listing=(t/'public'/kind/'index.html').read_text(encoding='utf8')
