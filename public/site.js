@@ -85,8 +85,9 @@ function home() {
   const mark = n => ['.pics img', '.cap', '.dots button'].forEach(q => $$(q, s).forEach((x, i) => x.classList.toggle('on', i === n)));
   mark(0); mover(s, $$('.cap', s).length, mark, 5500);
   const cards = $$('.sec', f), mid = c => c.offsetLeft - f.offsetLeft + c.offsetWidth / 2 - f.clientWidth / 2;
-  const m = mover($('#sectors'), cards.length, n => f.scrollTo({ left: mid(cards[n]), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }), 3500);
-  let wait; const near = () => { let b = 0; cards.forEach((c, i) => { if (Math.abs(mid(c) - f.scrollLeft) < Math.abs(mid(cards[b]) - f.scrollLeft)) b = i; }); cards.forEach((c, i) => c.classList.toggle('on', i === b)); return b; };
+  const grid = () => f.scrollWidth <= f.clientWidth + 2, light = b => cards.forEach((c, i) => c.classList.toggle('on', i === b));
+  const m = mover($('#sectors'), cards.length, n => grid() ? light(n) : f.scrollTo({ left: mid(cards[n]), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }), 3500);
+  let wait; const near = () => { let b = 0; if (grid()) { light(0); return 0; } cards.forEach((c, i) => { if (Math.abs(mid(c) - f.scrollLeft) < Math.abs(mid(cards[b]) - f.scrollLeft)) b = i; }); cards.forEach((c, i) => c.classList.toggle('on', i === b)); return b; };
   f.addEventListener('scroll', () => { near(); clearTimeout(wait); wait = setTimeout(() => m.sync(near()), 160); }, { passive: true }); near();
 }
 window.siteReady = () => { home(); window.reportReady?.(); shown = 24; list(); roi(); };
