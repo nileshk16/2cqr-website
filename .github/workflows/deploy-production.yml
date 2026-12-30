@@ -1,0 +1,28 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload static site over explicit FTPS
+        env:
+          FTPS_HOST: ${{ vars.PRODUCTION_FTPS_HOST }}
+          FTPS_PORT: '21'
+          FTPS_USERNAME: production-deploy@2cqr.in
+          FTPS_PASSWORD: ${{ secrets.PRODUCTION_FTPS_PASSWORD }}
+        run: python .github/scripts/deploy_staging.py

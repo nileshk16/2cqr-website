@@ -1,4 +1,4 @@
-"""Upload changed staging assets over explicit FTPS."""
+"""Upload changed site files over explicit FTPS."""
 import ftplib
 import hashlib
 import io
@@ -23,7 +23,7 @@ def read_manifest(ftp):
 
 password = os.environ.get("FTPS_PASSWORD")
 if not password:
-    raise SystemExit("Missing STAGING_FTPS_PASSWORD secret")
+    raise SystemExit("Missing FTPS_PASSWORD")
 
 public = Path("public")
 if not (public / "index.html").is_file() or public.is_symlink():
@@ -54,7 +54,7 @@ if staging_enquiry:
     uploads.update(extras)
 checksums = {target.as_posix(): hashlib.sha256(source.read_bytes()).hexdigest() for target, source in uploads.items()}
 
-print("Connecting to staging over FTPS...", flush=True)
+print("Connecting over FTPS...", flush=True)
 with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
     ftp.connect(os.environ["FTPS_HOST"], int(os.environ["FTPS_PORT"]))
     ftp.auth()
