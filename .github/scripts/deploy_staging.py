@@ -30,7 +30,7 @@ if not (public / "index.html").is_file() or public.is_symlink():
     raise SystemExit("Missing public/index.html")
 staging_enquiry = os.environ.get("DEPLOY_STAGING_ENQUIRY") == "true"
 os.chdir(public)
-extensions = {".html", ".css", ".js", ".webp", ".woff2", ".pdf", ".mp4", ".txt", ".xml"}
+extensions = {".html", ".css", ".js", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".woff2", ".pdf", ".mp4", ".txt", ".xml"}
 files = sorted(
     (
         path for path in Path(".").rglob("*")

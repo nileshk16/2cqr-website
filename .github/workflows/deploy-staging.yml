@@ -19,6 +19,8 @@ jobs:
     environment: staging
     steps:
       - uses: actions/checkout@v4
+      - name: Generate document content
+        run: python scripts/generate_content.py
       - name: Upload static site over explicit FTPS
         env:
           FTPS_HOST: cpanel-sh100.webhostingservices.com
