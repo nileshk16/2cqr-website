@@ -28,6 +28,7 @@ if not password:
 public = Path("public")
 if not (public / "index.html").is_file() or public.is_symlink():
     raise SystemExit("Missing public/index.html")
+staging_enquiry = os.environ.get("DEPLOY_STAGING_ENQUIRY") == "true"
 os.chdir(public)
 extensions = {".html", ".css", ".js", ".webp", ".woff2", ".pdf", ".mp4", ".txt", ".xml"}
 files = sorted(
@@ -40,7 +41,18 @@ files = sorted(
 )
 if any(not path.is_file() or path.is_symlink() for path in files):
     raise SystemExit("A site file is missing or is a symlink")
-checksums = {path.as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
+uploads = {path: path for path in files}
+if staging_enquiry:
+    # Explicit allowlist: never upload the private config or PHPMailer library.
+    extras = {
+        Path("enquiry.php"): Path("enquiry.php"),
+        Path("enquiry-test.js"): Path("site.js"),
+        Path("test-enquiry.html"): Path("../enquiry-setup/test-enquiry.html"),
+    }
+    if any(not source.is_file() or source.is_symlink() for source in extras.values()):
+        raise SystemExit("Missing staging enquiry test file")
+    uploads.update(extras)
+checksums = {target.as_posix(): hashlib.sha256(source.read_bytes()).hexdigest() for target, source in uploads.items()}
 
 print("Connecting to staging over FTPS...", flush=True)
 with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
@@ -50,8 +62,8 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
     ftp.prot_p()
     root = ftp.pwd()
     previous = read_manifest(ftp)
-    changed = [path for path in files if (previous or {}).get(path.as_posix()) != checksums[path.as_posix()]]
-    print(f"{len(changed)} to upload, {len(files) - len(changed)} unchanged.", flush=True)
+    changed = [path for path in uploads if (previous or {}).get(path.as_posix()) != checksums[path.as_posix()]]
+    print(f"{len(changed)} to upload, {len(uploads) - len(changed)} unchanged.", flush=True)
     if changed:
         # Invalidate the baseline before writing files so a failed run cannot
         # cause a subsequent deployment to skip partially updated files.
@@ -69,7 +81,7 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
                         ftp.cwd(part)
                 current_dir = path.parent
             print(f"[{number}/{len(changed)}] Uploading {path.as_posix()}", flush=True)
-            with path.open("rb") as source:
+            with uploads[path].open("rb") as source:
                 ftp.storbinary(f"STOR {path.name}", source)
         ftp.cwd(root)
         ftp.storbinary(f"STOR {MANIFEST}", io.BytesIO(json.dumps(checksums).encode()))

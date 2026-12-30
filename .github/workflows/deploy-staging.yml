@@ -25,4 +25,5 @@ jobs:
           FTPS_PORT: '21'
           FTPS_USERNAME: staging-deploy@test.2cqr.in
           FTPS_PASSWORD: ${{ secrets.STAGING_FTPS_PASSWORD }}
+          DEPLOY_STAGING_ENQUIRY: 'true'
         run: python .github/scripts/deploy_staging.py
