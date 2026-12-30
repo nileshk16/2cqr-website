@@ -34,33 +34,17 @@ function roi() {
   $('#o1').textContent = rs(labour); $('#o2').textContent = rs(shrink); $('#o3').textContent = rs(labour + shrink);
   $('#o4').textContent = labour ? (v('cost') / labour).toFixed(1) + ' years' : 'Enter hours and salary';
 }
-/* Spam checks: how long the form took, a hidden box that only programs fill in, and Cloudflare's visitor check (loaded when someone starts typing). */
-const began = new WeakMap(); let check = null;
-document.addEventListener('focusin', e => {
-  const f = e.target.closest?.('form.lead'); if (!f) return;
-  if (!began.has(f)) began.set(f, Date.now());
-  const key = document.documentElement.dataset.check;
-  if (key && !check) check = new Promise(ok => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.onload = () => ok(window.turnstile); s.onerror = () => ok(null); document.head.append(s); });
-});
-async function token() {
-  const key = document.documentElement.dataset.check, t = key && await check; if (!t) return '';
-  const spot = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'human' }));
-  return new Promise(done => {
-    const end = v => { clearTimeout(late); try { t.remove(id); } catch {} spot.remove(); done(v || ''); }, late = setTimeout(end, 60000);
-    const id = t.render(spot, { sitekey: key, appearance: 'interaction-only', callback: end, 'error-callback': () => { end(); return true; } });
-  });
-}
+/* The hidden website field helps filter simple automated submissions. */
 async function send(f, box, rows) {
   const b = $('button', f), say = (title, more) => { box.replaceChildren(Object.assign(document.createElement('strong'), { textContent: title }), Object.assign(document.createElement('div'), { textContent: more })); box.hidden = false; box.scrollIntoView({ block: 'nearest' }); };
   if (b.disabled) return;
   b.disabled = true;
   try {
-    const human = await token();
-    const r = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(rows), website: f.elements.website.value, seconds: Math.round((Date.now() - (began.get(f) || Date.now())) / 1000), human }) });
+    const r = await fetch('/enquiry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(rows), website: f.elements.website.value }) });
     if (!r.ok) throw r.status;
     f.reset(); say('Thank you. We have received your enquiry.', 'Our team will contact you soon.');
   } catch (e) {
-    say('Your enquiry was not sent.', e === 429 ? 'Please wait a minute and try again.' : 'Please try again, or call or WhatsApp us on the number shown on this page.');
+    say('Your enquiry was not sent.', e === 429 ? 'Please try again later, or call or WhatsApp us on the number shown on this page.' : 'Please try again, or call or WhatsApp us on the number shown on this page.');
   }
   b.disabled = false;
 }
