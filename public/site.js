@@ -41,7 +41,9 @@ async function send(f, box, rows) {
   b.disabled = true;
   try {
     const r = await fetch('/enquiry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(rows), website: f.elements.website.value }) });
-    if (!r.ok) throw r.status;
+    if (!r.ok || r.redirected) throw r.status;
+    const result = await r.json();
+    if (result.ok !== true) throw r.status;
     f.reset(); say('Thank you. We have received your enquiry.', 'Our team will contact you soon.');
   } catch (e) {
     say('Your enquiry was not sent.', e === 429 ? 'Please try again later, or call or WhatsApp us on the number shown on this page.' : 'Please try again, or call or WhatsApp us on the number shown on this page.');
