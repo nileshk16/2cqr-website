@@ -1,0 +1,31 @@
+name: Deploy staging
+
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/test' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate document content
+        run: python scripts/generate_content.py
+      - name: Upload static site over explicit FTPS
+        env:
+          FTPS_HOST: cpanel-sh100.webhostingservices.com
+          FTPS_PORT: '21'
+          FTPS_USERNAME: staging-deploy@test.2cqr.in
+          FTPS_PASSWORD: ${{ secrets.STAGING_FTPS_PASSWORD }}
+          DEPLOY_STAGING_ENQUIRY: 'true'
+        run: python .github/scripts/deploy_staging.py

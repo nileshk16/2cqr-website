@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-send>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>2cqr</title><link rel="icon" type="image/webp" href="/img/logo.webp"></head>
+<body>
+<main>
+  <h1>Staging enquiry test</h1>
+  <p>Use test data only. Submissions send real email.</p>
+  <form class="lead">
+    <p><label>Name <input name="Name" required></label></p>
+    <p><label>Phone <input name="Phone" type="tel" required pattern="[0-9+() \-]{7,20}"></label></p>
+    <p><label>Email (optional) <input name="Email" type="email"></label></p>
+    <p><label>Remarks (optional) <textarea name="Remarks"></textarea></label></p>
+    <input type="hidden" name="Sector" value="Staging test">
+    <input type="hidden" name="Page" value="Staging enquiry test">
+    <label style="display:none" aria-hidden="true">Leave blank <input name="website" tabindex="-1" autocomplete="off"></label>
+    <button type="submit">Send test enquiry</button>
+    <div class="done" role="status" hidden></div>
+  </form>
+</main>
+<script src="/enquiry-test.js"></script>
+</body>
+</html>

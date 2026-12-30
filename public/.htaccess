@@ -1,0 +1,115 @@
+# Made by server/prepare.py. Changes made here are lost at the next update.
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+# Hidden files are never shown
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+# The hosting company must reach this folder to renew the security certificate
+<If "%{REQUEST_URI} =~ m#^/\.well-known/(acme-challenge|pki-validation)/#">
+  Require all granted
+</If>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # The test site: search engines keep out, and Cloudflare keeps no copy that could be opened without the password
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "private, no-cache"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml text/xml
+</IfModule>
+
+RewriteEngine On
+RewriteBase /
+RewriteRule ^\.well-known/ - [L]
+# Always the secure address, and always without www
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+# The enquiry form and report
+RewriteRule ^api/enquiry$ api/enquiry.php [L]
+RewriteRule ^enquiries/(data|change)$ enquiries/index.php [L]
+RewriteRule ^(api/lib\.php|enquiries/report\.html)$ - [R=404,L]
+# Old addresses
+RewriteRule "^uhf\-cable\-tie\-label\-2/?$" "https://%{HTTP_HOST}/uhf_cable_tie_label/" [R=301,L]
+RewriteRule "^uhf\-pc\-hard\-anti\-metal\-tag\-2/?$" "https://%{HTTP_HOST}/uhf_pc_hard_anti_metal_tag/" [R=301,L]
+RewriteRule "^uhf\-pcb\-antimetal\-tags\-2/?$" "https://%{HTTP_HOST}/uhf-pcb-antimetaltags/" [R=301,L]
+RewriteRule "^uhf\-flexible\-anti\-metal\-tag\-2/?$" "https://%{HTTP_HOST}/uhf_flexible_anti_metal_tag/" [R=301,L]
+RewriteRule "^high\-frequency\-self\-adhesive\-labels\-2/?$" "https://%{HTTP_HOST}/hf-self-adhesive-labels/" [R=301,L]
+RewriteRule "^uhf\-four\-hole\-rigid\-label\-2/?$" "https://%{HTTP_HOST}/uhf-fourhole-rigid-label/" [R=301,L]
+RewriteRule "^uhf\-on\-metal\-tag\-2/?$" "https://%{HTTP_HOST}/uhf-onmetal-tag/" [R=301,L]
+RewriteRule "^nfc\-silicone\-wristband\-2/?$" "https://%{HTTP_HOST}/nfc-siliconewristband/" [R=301,L]
+RewriteRule "^combo\-card\-2/?$" "https://%{HTTP_HOST}/combo_card/" [R=301,L]
+RewriteRule "^hf_self_adhesive_labels/?$" "https://%{HTTP_HOST}/hf-self-adhesive-labels/" [R=301,L]
+RewriteRule "^mifare\-card\-2/?$" "https://%{HTTP_HOST}/mifare_card/" [R=301,L]
+RewriteRule "^uhf\-rfid\-card\-2/?$" "https://%{HTTP_HOST}/uhf_rfid_card/" [R=301,L]
+RewriteRule "^nfc\-metal\-tag\-2/?$" "https://%{HTTP_HOST}/nfc-metaltag/" [R=301,L]
+RewriteRule "^nfc_metal_tag/?$" "https://%{HTTP_HOST}/nfc-metaltag/" [R=301,L]
+RewriteRule "^rfid\-uhf\-tag/?$" "https://%{HTTP_HOST}/rfid-uhf-tag-product/" [R=301,L]
+RewriteRule "^hostel\-management\-software\-based\-on\-biometrics/?$" "https://%{HTTP_HOST}/hostel-management-software/" [R=301,L]
+RewriteRule "^rfid\-staff\-station\-library/?$" "https://%{HTTP_HOST}/library-rfid-staff-station/" [R=301,L]
+RewriteRule "^rfid\-uhf\-reader/?$" "https://%{HTTP_HOST}/rfid-uhf-reader-products/" [R=301,L]
+RewriteRule "^rfid\-book\-dropbox\-library/?$" "https://%{HTTP_HOST}/rfid-library-book-dropbox/" [R=301,L]
+RewriteRule "^rfid\-stock\-control\-library/?$" "https://%{HTTP_HOST}/library-rfid-stock-control/" [R=301,L]
+RewriteRule "^rfid\-security\-gate\-library/?$" "https://%{HTTP_HOST}/library-rfid-security-gate/" [R=301,L]
+RewriteRule "^rfid\-ismart\-shelf\-library/?$" "https://%{HTTP_HOST}/library-rfid-ismart-shelf/" [R=301,L]
+RewriteRule "^entry\-exit\-system\-library/?$" "https://%{HTTP_HOST}/library-entry-exit-system-based-on-rfid-or-biometrics/" [R=301,L]
+RewriteRule "^rfid\-central\-admin\-software\-library/?$" "https://%{HTTP_HOST}/library-rfid-central-admin-software/" [R=301,L]
+RewriteRule "^bio\-attendance\-software\-library/?$" "https://%{HTTP_HOST}/bio-attendance-software/" [R=301,L]
+RewriteRule "^egate\-library/?$" "https://%{HTTP_HOST}/e-gate-based-on-rfid-or-biometrics/" [R=301,L]
+RewriteRule "^contact/?$" "https://%{HTTP_HOST}/contact-us/" [R=301,L]
+RewriteRule "^nfc_silicone_wristband/?$" "https://%{HTTP_HOST}/nfc-siliconewristband/" [R=301,L]
+RewriteRule "^libray\-lms\-koha/?$" "https://%{HTTP_HOST}/koha-library-management-system/" [R=301,L]
+RewriteRule "^integrated\-circulation\-system\-library/?$" "https://%{HTTP_HOST}/library-integrated-circulation-system-ics/" [R=301,L]
+RewriteRule "^canteen\-management\-system\-library/?$" "https://%{HTTP_HOST}/canteen-management-system/" [R=301,L]
+RewriteRule "^access\-control\-system\-library/?$" "https://%{HTTP_HOST}/campus-access-control-system/" [R=301,L]
+RewriteRule "^asset\-tracking\-system\-for\-campuses\-library/?$" "https://%{HTTP_HOST}/asset-tracking-system-for-campuses/" [R=301,L]
+RewriteRule "^hostel\-management\-software\-library/?$" "https://%{HTTP_HOST}/hostel-management-software/" [R=301,L]
+RewriteRule "^rfid\-library\-products/?$" "https://%{HTTP_HOST}/rfid-for-library/" [R=301,L]
+RewriteRule "^textiles\-rfid\-stock\-control\-device/?$" "https://%{HTTP_HOST}/textiles-rfid-count-device/" [R=301,L]
+RewriteRule "^vehicle\-tracking\-system\-library/?$" "https://%{HTTP_HOST}/vehicle-tracking-system/" [R=301,L]
+RewriteRule "^library\-integrated\-circulaion\-system\-ics/?$" "https://%{HTTP_HOST}/library-integrated-circulation-system-ics/" [R=301,L]
+RewriteRule "^retail\-rfid\-smart\-trial\-room\-old/?$" "https://%{HTTP_HOST}/retail-rfid-smart-trial-room/" [R=301,L]
+RewriteRule "^rfid\-uhf\-tags\-products\-sample/?$" "https://%{HTTP_HOST}/rfid-uhf-tag-product/" [R=301,L]
+RewriteRule "^contact\-us\-test/?$" "https://%{HTTP_HOST}/contact-us/" [R=301,L]
+RewriteRule "^404\-2/?$" "https://%{HTTP_HOST}/" [R=301,L]
+RewriteRule "^shop/?$" "https://%{HTTP_HOST}/rfid-uhf-tag-product/" [R=301,L]
+RewriteRule "^rfid\-tags/?$" "https://%{HTTP_HOST}/rfid-uhf-tag-product/" [R=301,L]
+RewriteRule "^rfid\-handheld\-reader/?$" "https://%{HTTP_HOST}/handheld-reader/" [R=301,L]
+RewriteRule "^rfid\-security\-gates/?$" "https://%{HTTP_HOST}/library-rfid-security-gate/" [R=301,L]
+RewriteRule "^access\-control\-system/?$" "https://%{HTTP_HOST}/campus-access-control-system/" [R=301,L]
+RewriteRule "^rfid\-intelligent\-shelf/?$" "https://%{HTTP_HOST}/library-rfid-intelligent-shelf/" [R=301,L]
+RewriteRule "^rfid\-warehouse\-automation/?$" "https://%{HTTP_HOST}/rfid-based-warehouse-management-system/" [R=301,L]
+RewriteRule "^rfid\-stock\-control\-device/?$" "https://%{HTTP_HOST}/library-rfid-stock-control/" [R=301,L]
+RewriteRule "^animal\-tracking\-software/?$" "https://%{HTTP_HOST}/how-small-microchip-tags-are-quietly-protecting-and-identifying-pets-in-our-cities-rfid-in-pet-tracking/" [R=301,L]
+RewriteRule "^animal\-rfid\-tags/?$" "https://%{HTTP_HOST}/how-small-microchip-tags-are-quietly-protecting-and-identifying-pets-in-our-cities-rfid-in-pet-tracking/" [R=301,L]
+RewriteRule "^rfid\-walkthrough\-system/?$" "https://%{HTTP_HOST}/library-rfid-security-gate/" [R=301,L]
+RewriteRule "^tap\-and\-go\-system/?$" "https://%{HTTP_HOST}/campus-access-control-system/" [R=301,L]
+RewriteRule "^rfid\-garment\-warehouse\-automation/?$" "https://%{HTTP_HOST}/rfid-for-garments/" [R=301,L]
+RewriteRule "^rfid\-tags\-warehouse/?$" "https://%{HTTP_HOST}/rfid-uhf-tag-product/" [R=301,L]
+RewriteRule "^em\-solutions\-electromagnetic/?$" "https://%{HTTP_HOST}/library-rfid-security-gate/" [R=301,L]
+RewriteRule "^2cqr\-rfid\-software/?$" "https://%{HTTP_HOST}/library-rfid-central-admin-software/" [R=301,L]
+RewriteRule "^thank\-you/?$" "https://%{HTTP_HOST}/contact-us/" [R=301,L]
+RewriteRule "^quote/?$" "https://%{HTTP_HOST}/contact-us/" [R=301,L]
+RewriteRule "^rfidgallery/?$" "https://%{HTTP_HOST}/gallery/" [R=301,L]
+RewriteRule "^home/?$" "https://%{HTTP_HOST}/" [R=301,L]
+RewriteRule "^home\-3/?$" "https://%{HTTP_HOST}/" [R=301,L]
+RewriteRule "^national\-level\-workshop\-on\-koha\-vit/?$" "https://%{HTTP_HOST}/blog/" [R=301,L]
+RewriteRule "^category(/.*)?$" "https://%{HTTP_HOST}/blog/" [R=301,L]
+RewriteRule "^tag(/.*)?$" "https://%{HTTP_HOST}/blog/" [R=301,L]
+RewriteRule "^author(/.*)?$" "https://%{HTTP_HOST}/blog/" [R=301,L]
+RewriteRule "^feed/?$" "https://%{HTTP_HOST}/blog/" [R=301,L]
+# Page addresses end with /
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(.*[^/])$ https://%{HTTP_HOST}/$1/ [R=301,L]
