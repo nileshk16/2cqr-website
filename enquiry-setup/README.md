@@ -18,6 +18,8 @@ The code is prepared but has not been deployed or tested on Bluehost. It saves n
 
 ## Test and troubleshoot
 
+The active SMTP handler also supports an optional Cloudflare Turnstile check. To enable it, add the public site key as `data-check="SITE_KEY"` on the `<html>` element of every page that sends enquiries, then set the matching `turnstile_secret` in the private configuration. PHP's cURL extension and outbound HTTPS access are required. Enable both sides together: a configured secret rejects submissions without a valid token, and an unavailable verification service returns an error. The browser check is disabled when no public key is present. Test both successful and failed submissions before enabling it on staging.
+
 - Enter test-only data and submit. Check the confirmation and the actual inbox, including spam. Check that the message includes name, phone, optional email, remarks, sector and page, and that Reply-To works when an email is supplied.
 - Submit invalid fields and verify rejection.
 - With only test traffic, make more than five validly structured attempts from one address within ten minutes and confirm HTTP 429 and the wait message. Wait for the window to expire; do not delete limiter state while live traffic is present.

@@ -96,7 +96,7 @@ def generate():
         date = f"{p['date'].day} {p['date']:%B %Y}"
         main = f'<main><section class="hero tx1"><div class="in"><p class="crumb"><a href="../">Home</a> / <a href="../{p["kind"]}/">{label}</a></p><h1>{title}</h1><p><span class="meta">{date}</span></p></div></section><div class="in body"><article class="post">{p["body"]}</article></div></main>'
         page = re.sub(r'<main>.*?</main>', lambda m: main, template, count=1, flags=re.S)
-        page = re.sub(r'<title>.*?</title>', lambda m:f'<title>{title} | 2cqr</title>', page, count=1, flags=re.S)
+        page = re.sub(r'<title>.*?</title>', '<title>2cqr</title>', page, count=1, flags=re.S)
         page = re.sub(r'<meta name="description" content="[^"]*">', lambda m:f'<meta name="description" content="{desc}">', page, count=1)
         # Remove source article metadata rather than publishing misleading canonical or social tags.
         page = re.sub(r'<meta (?:name="keywords"|property="og:[^"]*"|name="twitter:card")[^>]*>|<link rel="canonical"[^>]*>', '', page)

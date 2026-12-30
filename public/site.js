@@ -34,13 +34,44 @@ function roi() {
   $('#o1').textContent = rs(labour); $('#o2').textContent = rs(shrink); $('#o3').textContent = rs(labour + shrink);
   $('#o4').textContent = labour ? (v('cost') / labour).toFixed(1) + ' years' : 'Enter hours and salary';
 }
-/* The hidden website field helps filter simple automated submissions. */
+/* Load the optional visitor check only when an enquiry form is used. */
+let visitorCheck;
+document.addEventListener('focusin', e => {
+  if (!e.target.closest?.('form.lead') || !document.documentElement.dataset.check || visitorCheck) return;
+  visitorCheck = new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = () => resolve(window.turnstile || null);
+    script.onerror = () => resolve(null);
+    document.head.append(script);
+  });
+});
+async function visitorToken() {
+  const key = document.documentElement.dataset.check;
+  if (!key) return '';
+  const api = await visitorCheck;
+  if (!api) throw new Error('Visitor check unavailable');
+  const spot = document.body.appendChild(document.createElement('div'));
+  return new Promise((resolve, reject) => {
+    let id, timer;
+    const finish = (value) => {
+      clearTimeout(timer);
+      if (id !== undefined) { try { api.remove(id); } catch {} }
+      spot.remove();
+      if (value) resolve(value); else reject(new Error('Visitor check failed'));
+    };
+    timer = setTimeout(() => finish(''), 60000);
+    try { id = api.render(spot, { sitekey: key, appearance: 'interaction-only', callback: finish, 'error-callback': () => finish('') }); }
+    catch { finish(''); }
+  });
+}
 async function send(f, box, rows) {
   const b = $('button', f), say = (title, more) => { box.replaceChildren(Object.assign(document.createElement('strong'), { textContent: title }), Object.assign(document.createElement('div'), { textContent: more })); box.hidden = false; box.scrollIntoView({ block: 'nearest' }); };
   if (b.disabled) return;
   b.disabled = true;
   try {
-    const r = await fetch('/enquiry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(rows), website: f.elements.website.value }) });
+    const human = await visitorToken();
+    const r = await fetch('/enquiry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(rows), website: f.elements.website.value, human }) });
     if (!r.ok || r.redirected) throw r.status;
     const result = await r.json();
     if (result.ok !== true) throw r.status;
